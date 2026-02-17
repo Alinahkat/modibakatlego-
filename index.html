@@ -29,7 +29,6 @@
             text-align: center;
             padding: 120px 20px;
             border-bottom: 6px solid var(--accent-red);
-            /* Background color changing animation */
             animation: bgShift 15s infinite alternate;
         }
 
@@ -41,8 +40,20 @@
 
         .logo-area { margin-bottom: 20px; }
         .tagline { color: var(--accent-red); font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
-        .hero-title { font-size: 3.2rem; text-transform: uppercase; font-style: italic; margin: 15px 0; line-height: 1.2; }
+        .hero-title { font-size: 3.2rem; text-transform: uppercase; font-style: italic; margin: 15px 0; line-height: 1.2; min-height: 2.4em; }
         
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: var(--accent-red);
+            margin-left: 5px;
+            animation: blink 0.7s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
         .services-bar {
             background: var(--primary-blue);
             color: white;
@@ -90,7 +101,6 @@
         }
         .submit-area { margin-top: 30px; text-align: center; }
         
-        /* Button with Spinner Support */
         .btn-submit {
             background: var(--primary-blue);
             color: white; border: none; padding: 18px 40px;
@@ -109,7 +119,6 @@
             transform: none;
         }
 
-        /* Spinner Animation */
         .spinner {
             width: 20px; height: 20px;
             border: 3px solid rgba(255,255,255,0.3);
@@ -132,7 +141,6 @@
         .call-btn { background: #28a745; }
         .wa-btn { background: #25d366; }
         
-        /* Modal Styles */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.8); display: none;
@@ -174,7 +182,7 @@
             <h2 style="margin:0; letter-spacing: 5px; font-size: 2.5rem;">KATLAKAT</h2>
             <p class="tagline">CRAFTING WEBSITES THAT CLICK</p>
         </div>
-        <h1 class="hero-title">Let us design <br> that website for you</h1>
+        <h1 class="hero-title"><span id="typewriter"></span><span class="cursor">&nbsp;</span></h1>
     </header>
 
     <div class="services-bar">
@@ -260,6 +268,44 @@
         const app = initializeApp(firebaseConfig);
         const database = getDatabase(app);
 
+        // --- Multi-Phrase Looping Typewriter Logic ---
+        const phrases = [
+            "Let us design \n that website for you",
+            "Elevate your brand \n with custom code",
+            "Modern solutions \n for your business"
+        ];
+        
+        const typewriterElement = document.getElementById('typewriter');
+        let phraseIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        
+        function runTypewriter() {
+            const currentPhrase = phrases[phraseIndex];
+            const visibleText = currentPhrase.substring(0, charIndex);
+            
+            typewriterElement.innerHTML = visibleText.replace("\n", "<br>");
+
+            if (!isDeleting && charIndex < currentPhrase.length) {
+                charIndex++;
+                setTimeout(runTypewriter, 100);
+            } else if (isDeleting && charIndex > 0) {
+                charIndex--;
+                setTimeout(runTypewriter, 50);
+            } else if (!isDeleting && charIndex === currentPhrase.length) {
+                isDeleting = true;
+                setTimeout(runTypewriter, 2000); // Pause at end
+            } else {
+                isDeleting = false;
+                charIndex = 0;
+                phraseIndex = (phraseIndex + 1) % phrases.length; // Move to next phrase
+                setTimeout(runTypewriter, 500); // Pause before next
+            }
+        }
+        
+        window.addEventListener('load', runTypewriter);
+        // ---------------------------------------------
+
         const contactForm = document.getElementById('contactForm');
         const submitBtn = document.getElementById('submitBtn');
         const btnSpinner = document.getElementById('btnSpinner');
@@ -272,10 +318,8 @@
 
         contactForm.addEventListener('submit', (e) => {
             e.preventDefault();
-
             if (document.getElementById('gotcha').value !== "") return;
 
-            // Start Loading State
             btnSpinner.style.display = 'block';
             btnText.innerText = "Sending...";
             submitBtn.disabled = true;
@@ -300,7 +344,6 @@
                     alert("Submission failed. Please check your internet.");
                 })
                 .finally(() => {
-                    // Reset Button State
                     btnSpinner.style.display = 'none';
                     btnText.innerText = "Submit Inquiry";
                     submitBtn.disabled = false;
